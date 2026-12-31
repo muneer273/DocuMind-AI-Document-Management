@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+client/node_modules/
+client/dist/
+*.tsbuildinfo
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.playwright/
+test-results/

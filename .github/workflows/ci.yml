@@ -1,0 +1,27 @@
+name: Continuous integration
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: pip install -r requirements.txt
+      - run: npm ci
+        working-directory: client
+      - run: npm run build
+        working-directory: client
+      - run: python -m unittest discover -s tests -v
+      - run: npx playwright install --with-deps chromium
+        working-directory: client
+      - run: |
+          DOCUMIND_DB=/tmp/documind-ci.db python run.py &
+          for i in {1..30}; do curl -fsS http://localhost:5098/api/health && break; sleep 1; done
+          npm --prefix client run test:e2e
